@@ -56,19 +56,47 @@ const readUser = async (req, res) => {
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET_KEY, {
       expiresIn: "1d",
     });
-    console.log("BE: Token", token);
+
+    const { password, ...userWithoutPassword } = user.toObject();
+
+    const userData = {
+      user: userWithoutPassword,
+      token: token,
+    };
+
+    console.log("Token in readUser", token);
 
     return res.send({
       success: true,
       message: "Login sucessfull",
-      data: token,
+      data: userData,
     });
   } catch (error) {
     console.log("BE: readUser: ", error);
   }
 };
 
+const getCurrentUser = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    console.log("CurrentUser BE ", userId);
+    const user = await UserModel.findById(userId).select("-password");
+
+    res.send({
+      success: true,
+      message: "You are Authenticated",
+      data: user,
+    });
+  } catch (err) {
+    res.send({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
 module.exports = {
   createUser,
   readUser,
+  getCurrentUser,
 };
