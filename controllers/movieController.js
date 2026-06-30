@@ -1,4 +1,4 @@
-import Movies from "../models/movieModel";
+import Movies from "../models/movieModel.js";
 
 export const addMovie = async (req, res) => {
   try {
